@@ -40,6 +40,10 @@ def test_tlob_alignment_causality_and_recovery() -> None:
     np.testing.assert_allclose(proba.sum(axis=1), 1, atol=1e-6)
     np.testing.assert_array_equal(proba[: model.lookback, CLASSES.index(0)], 1)
 
+    for row in (19, 127, 128, 299, len(test) - 1):
+        history = test.iloc[row - model.lookback : row + 1]
+        np.testing.assert_allclose(model.predict_proba(history)[-1], proba[row], rtol=1e-9)
+
     changed = test.copy()
     changed.iloc[300:] += 9
     after = model.predict_proba(changed)

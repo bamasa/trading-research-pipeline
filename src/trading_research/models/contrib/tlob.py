@@ -61,6 +61,18 @@ class DualAttentionClassifier(_Sequence):
                 self.head = nn.Linear(2 * width, n_classes)
 
             def forward(self, x: Any) -> Any:
+                if self.training:
+                    return self.classify(x)
+                # Fixed batch shapes keep CPU/MPS kernels consistent when the
+                # caller scores one window instead of an entire replay.
+                size = 128
+                chunks = []
+                for batch in x.split(size):
+                    padded = nn.functional.pad(batch, (0, 0, 0, 0, 0, size - len(batch)))
+                    chunks.append(self.classify(padded)[: len(batch)])
+                return torch.cat(chunks, dim=0)
+
+            def classify(self, x: Any) -> Any:
                 time_tokens = self.time_proj(x.transpose(1, 2)) + self.time_position
                 feature_tokens = self.feature_proj(x) + self.feature_identity
                 time_summary = self.time_encoder(time_tokens)[:, -1]
