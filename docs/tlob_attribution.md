@@ -30,3 +30,38 @@ different threshold or seed after the run.
 
 Run `python -m experiments.tlob_attribution`. The JSON contains the commit,
 market fingerprints, per-seed correlations and both replay results.
+
+## Run log
+
+**30 November 2026, code `81f46f5`.** All 18 model/seed/track cells ran.
+The fitted policy matched the first comparison's data fingerprints, trade
+counts and weighted gross/net per trade in every model and track. Correlations
+in the table are averaged across seeds. Trade returns are weighted by fills.
+
+| Score | Plant return IC by seed | Mean plant IC | Mean null IC | Mean plant IC with imbalance |
+|---|---|---:|---:|---:|
+| Raw imbalance | +.228, +.209, +.193 | +.210 | +.008 | — |
+| Logistic | +.075, +.176, −.042 | +.070 | +.030 | +.313 |
+| Temporal transformer | +.003, +.095, +.121 | +.073 | +.016 | +.488 |
+| TLOB | −.045, +.216, −.023 | +.049 | +.002 | +.082 |
+
+| Plant policy | Ungated trades | Ungated gross / net bp | Fitted trades | Fitted gross / net bp |
+|---|---:|---:|---:|---:|
+| Logistic | 213 | +0.54 / −11.56 | 94 | +0.60 / −11.55 |
+| Temporal transformer | 213 | +0.36 / −11.74 | 136 | +1.19 / −10.89 |
+| TLOB | 213 | +0.59 / −11.51 | 121 | −0.21 / −12.30 |
+
+TLOB's score failed the three-seed recovery criterion. Removing the confidence
+floor lifted its pooled gross by 0.80 bp/trade and gross on two of three
+seeds. That is a sensitivity to the gate, with score recovery still unproven.
+The temporal transformer cleared the score criterion and its fitted gate
+improved gross on two seeds. No model paid base costs under either policy
+on either track.
+
+A useful next control is a direct regression on the execution-horizon return,
+with a fitted imbalance-only regression as its reference, on fresh synthetic
+seeds. This can test whether the three-class objective is the bottleneck
+before another architecture search.
+
+Output: `artifacts/tlob_attribution.json`.
+SHA256: `809fc443468f980f0e5d904d8273c62bc5111577d024bf2773f3871a8781ffe9`.
