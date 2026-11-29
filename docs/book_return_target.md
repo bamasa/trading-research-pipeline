@@ -35,3 +35,38 @@ and with the full book feature set. Report every model and seed.
 Report IC by seed, the return models' MSE relative to a zero forecast, and
 fill-weighted gross and net bp per trade. This is a generated-data harness
 comparison. Run with `python -m experiments.book_return_target`.
+
+## Run log
+
+**30 November 2026, code `d2168b0`.** All 48 seed/track/model cells scored.
+Run `python -m experiments.book_return_target_report` to reproduce the
+aggregation and apply the fixed thresholds to the raw output.
+
+| Plant features / target | Mean return IC | MSE vs zero | Sign gross / net bp per trade | Cost-gated trades / net bp per trade |
+|---|---:|---:|---:|---:|
+| Book / ternary | +0.149 | — | +0.68 / −11.41 | — |
+| Book / return | +0.130 | +20.4% | +0.51 / −11.58 | 31 / −12.51 |
+| Imbalance / ternary | +0.206 | — | +0.51 / −11.58 | — |
+| Imbalance / return | +0.206 | −0.6% | +0.49 / −11.61 | 0 / — |
+
+The magnitude hypothesis failed. Full-book return regression lost 0.019
+IC on average against the matched ternary target and won two of six pairs.
+It missed the extra-feature hurdle by 0.075 IC versus imbalance-only
+regression and won zero of six pairs. Its mean absolute null IC was 0.0535,
+above the fixed 0.05 limit. The imbalance score ranked returns best on the
+plant. The book/ternary sign policy earned the highest gross per fill of
+the four; their ranking and trading metrics order them differently.
+
+Perfect direction would clear the entry-spread cost proxy on 2.80% of
+plant rows and 0.92% of null rows. All sign policies lost at base costs.
+The cost gate chose 31 filled trades on the plant and 18 on the null from
+the full-book regression, with negative gross and net on both. The
+imbalance regression never triggered its cost gate. These measurements
+support retaining imbalance as a baseline and checking cost feasibility
+before spending more on architecture for this fixture.
+
+Raw: `artifacts/book_return_target.json`.
+SHA256: `f3ffc218a9fb284d75c7e9d2af4ac666aba5d7ca46067e0723c6c1a56a9e8c93`.
+
+Summary: `artifacts/book_return_target_summary.json`.
+SHA256: `54d7b44b9b9b7e6608a0f42309e82b248637edd30dbfa500a5470db300fad769`.
