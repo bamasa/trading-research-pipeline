@@ -47,19 +47,29 @@ def make_evaluator() -> Evaluator:
     return evaluate_recipe
 
 
+def breadth_first(context: dict[str, Any]) -> dict[str, str]:
+    return {"next": context["available"][0]["name"], "reason": "Registered breadth-first control."}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True, help="new directory for the trace")
     parser.add_argument("--budget", type=int, choices=range(1, len(RECIPES) + 1), default=3)
+    parser.add_argument("--planner", choices=("local", "breadth-first"), default="local")
     args = parser.parse_args()
     summary = search(
         args.out,
         baseline="touch",
         recipes=RECIPES,
         budget=args.budget,
-        planner=from_env(),
+        planner=from_env() if args.planner == "local" else breadth_first,
         evaluate=make_evaluator(),
-        metadata={"code": code_version(), "seeds": SEEDS, "track": "generated development only"},
+        metadata={
+            "code": code_version(),
+            "seeds": SEEDS,
+            "track": "generated development only",
+            "planner": args.planner,
+        },
     )
     print(json.dumps(summary, indent=2, allow_nan=False))
 
