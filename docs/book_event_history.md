@@ -25,3 +25,21 @@ these generated tapes cannot establish historical or live performance.
 
 Run `python -m experiments.book_event_history`. This fixed comparison is
 separate from the agent's development search, which uses other seeds.
+
+## Run log
+
+**30 November 2026, code `f31e7e9`.** All 36 model/seed/track cells completed.
+
+| Plant features | Mean return IC | Gross bp per fill | Net bp per fill |
+|---|---:|---:|---:|
+| Touch | +0.172 | +0.77 | −11.32 |
+| Touch and queue history | +0.175 | +0.57 | −11.52 |
+| Queue history and prints | +0.161 | +0.40 | −11.69 |
+
+Adding prints lost 0.0143 mean IC against queue history and won three of six
+paired seeds. Mean absolute null IC was 0.0573. The registered increment
+failed all three conditions. The execution comparison also favoured the
+simple touch model on these tapes, with negative net for all variants.
+
+Output: `artifacts/book_event_history.json`.
+SHA256: `39ee3950323f776c8670b462a84820fb26f957ac4f345b22426db42bb9a2483e`.

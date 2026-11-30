@@ -45,3 +45,26 @@ and the same recipe can be tested independently with the fixed experiment.
 | [TensorLOB](https://arxiv.org/abs/2611.02866), November 2026 | Preserve side and depth structure for a separate experiment when a fixture actually carries a signal across levels. |
 | [Arbor](https://arxiv.org/abs/2606.11926), June 2026 | Give each candidate a parent and retain measured evidence when the planner chooses its next branch. |
 | [Continual AutoResearch](https://arxiv.org/abs/2611.05108), November 2026 | Evaluate equal-budget search with and without evidence feedback. The paper reports faster progress with persistent state, with mixed gains on final held-out quality. |
+
+## First live run and matched control
+
+**30 November 2026, code `286b7e8`.** A local language model ran the three
+trials without an intervening human choice. The matched breadth-first
+control uses the same seeds, candidate catalogue, trial count and executor.
+
+```bash
+PYTHONPATH=src python -m agents.workflows.book_search --planner breadth-first --budget 3 --out artifacts/book_search_ordered
+```
+
+Both chose `book_5`, `book_15`, then `prints_5`, in that order. Their
+per-seed measurements agreed exactly. The five-second queue history
+gave the best net on the planted development tapes, at −11.39 bp per fill
+versus −11.66 for touch. Adding prints to that window produced −11.80 bp
+per fill. This run demonstrates unattended execution and an audit trace.
+The ordering shows no selection advantage over the deterministic control
+in this trial.
+
+| Run | Trace | SHA256 |
+|---|---|---|
+| Local model | `artifacts/book_search_live_matched/trace.jsonl` | `49473a6c021e99d8cbfb70c2db4becfdf6b749df9d51c8b11d8763b6e162c39c` |
+| Breadth-first | `artifacts/book_search_ordered/trace.jsonl` | `3e435622988b43fb64db246434f8a591d0e693de87798ce2a2635b8b02aa6cc0` |
