@@ -32,7 +32,10 @@ def test_the_post_quotes_the_forward_read() -> None:
     nets = [r["net_bp"] for r in rows.values()]
     assert f"{_signed(max(nets), 1)} to {_signed(min(nets), 1)} bp" in page.replace("from ", "")
     assert f"{bench['p1']['state']:.4f}".replace("-", MINUS) in page
-    assert f"{rows['reversion']['trades']:,} trades at {_signed(rows['reversion']['net_bp'], 2)}" in page
+    assert (
+        f"{rows['reversion']['trades']:,} trades at {_signed(rows['reversion']['net_bp'], 2)}"
+        in page
+    )
     assert f"{_signed(gate['panel']['ungated_pct'], 2)}%" in page
     assert f"{rows['order_flow']['trades']:,}" in page and f"{rows['xgboost']['trades']:,}" in page
 
