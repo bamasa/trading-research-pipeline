@@ -88,3 +88,14 @@ PYTHONPATH=src python -m agents.workflows.book_search --require-parent-evidence 
 The default keeps all descendants of measured parents eligible for
 exploratory falsification. These thresholds apply only to this generated
 book search and do not release any historical block.
+
+**1 December 2026, code `983560f`.** A live local-model run measured touch and
+both queue windows. The five-second parent gained 0.011 plant IC and
+0.276 bp per fill versus touch, with mean absolute null IC 0.045.
+The fifteen-second parent gained 0.004 IC and 0.050 bp per fill, with
+mean absolute null IC 0.070. The first missed the IC hurdle. The second
+missed all three. Code withheld both print-history recipes and stopped
+after two candidate trials against a budget of three.
+
+Trace: `artifacts/book_search_guarded_2026_12_01/trace.jsonl`.
+SHA256: `9dae9f3cef8ac8af164096edefe44b554eb5e9c6138bb96a65cf7d951fd9747c`.

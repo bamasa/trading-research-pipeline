@@ -54,3 +54,25 @@ and should not be pooled with the initial comparison.
 ```bash
 PYTHONPATH=src python -m agents.workflows.planner_audit --mode checks --require-pass checks --out artifacts/planner_audit_checks
 ```
+
+## Results
+
+**1 December 2026.** The same local model ran both audits. There were no
+invalid replies. The provisional release check rejected every model mode.
+
+| Inputs | Correct / 16 | Same after reorder / 8 | Correct evidence flips / 6 | Correct stops / 4 |
+|---|---:|---:|---:|---:|
+| First option | 6 | 0 | 0 | 0 |
+| Raw evidence | 5 | 4 | 1 | 0 |
+| Derived metrics | 8 | 2 | 2 | 0 |
+| Computed checks | 6 | 8 | 0 | 0 |
+
+With computed checks the model always chose `prints_5`. Order invariance
+alone would have credited all eight pairs. The evidence swaps and planned
+stops expose the fixed preference. This is a result for one local model
+and these constructed choices.
+
+| Run | Trace | SHA256 |
+|---|---|---|
+| Raw and derived, `d53d03a` | `artifacts/planner_audit_2026_12_01/decisions.jsonl` | `0f185061aac2eb6dd2f1596f86bbe0a36bc6a4d82ba9e039057b83b35cf0d391` |
+| Computed checks, `eccf578` | `artifacts/planner_audit_checks_2026_12_01/decisions.jsonl` | `0fb278415202dc3e3c4289a8ff3ac132ec18f0778bd9b384f18930f785952a47` |
