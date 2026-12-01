@@ -18,6 +18,7 @@ class Recipe:
 
 Planner = Callable[[dict[str, Any]], object]
 Evaluator = Callable[[str], dict[str, Any]]
+Admission = Callable[[Recipe, dict[str, dict[str, Any]]], bool]
 STOP = "stop"
 
 
@@ -41,6 +42,7 @@ def search(
     planner: Planner,
     evaluate: Evaluator,
     metadata: dict[str, Any],
+    admit: Admission | None = None,
 ) -> dict[str, object]:
     names = {recipe.name for recipe in recipes}
     if len(names) != len(recipes) or names & {baseline, STOP}:
@@ -75,8 +77,17 @@ def search(
         run(baseline)
         reason = "budget"
         for _ in range(budget):
-            tried = {entry["recipe"] for entry in history}
+            tried = {entry["recipe"]: entry["evidence"] for entry in history}
             frontier = [r for r in recipes if r.name not in tried and r.parent in tried]
+            if admit is not None:
+                permitted = [r for r in frontier if admit(r, tried)]
+                withheld = [r.name for r in frontier if r not in permitted]
+                if withheld:
+                    log(event="admission", withheld=withheld, permitted=[r.name for r in permitted])
+                if withheld and not permitted:
+                    reason = "admission_empty"
+                    break
+                frontier = permitted
             if not frontier:
                 reason = "frontier_empty"
                 break

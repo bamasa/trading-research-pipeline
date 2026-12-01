@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 from functools import cache
+from math import isfinite
 from pathlib import Path
 from statistics import mean
 from typing import Any
@@ -47,6 +48,34 @@ def make_evaluator() -> Evaluator:
     return evaluate_recipe
 
 
+def hurdle_checks(ic_gain: float, net_gain: float, absolute_null_ic: float) -> dict[str, bool]:
+    return {
+        "plant_ic_gain_passed": ic_gain >= 0.020,
+        "plant_net_gain_passed": net_gain >= 0.25,
+        "null_ic_limit_passed": absolute_null_ic < 0.05,
+    }
+
+
+def admit_measured_parent(recipe: Recipe, evidence: dict[str, dict[str, Any]]) -> bool:
+    if recipe.parent == "touch":
+        return True
+    baseline = evidence["touch"]["plant"]
+    parent = evidence[recipe.parent]
+    plant = parent["plant"]
+    null_ics = parent["null"]["ic_by_seed"]
+    values = (plant["mean_ic"], plant["net_bp_per_fill"], baseline["mean_ic"],
+              baseline["net_bp_per_fill"], *null_ics)  # fmt: skip
+    if len(null_ics) != len(SEEDS) or not all(v is not None and isfinite(v) for v in values):
+        return False
+    return all(
+        hurdle_checks(
+            plant["mean_ic"] - baseline["mean_ic"],
+            plant["net_bp_per_fill"] - baseline["net_bp_per_fill"],
+            mean(map(abs, null_ics)),
+        ).values()
+    )
+
+
 def breadth_first(context: dict[str, Any]) -> dict[str, str]:
     return {"next": context["available"][0]["name"], "reason": "Registered breadth-first control."}
 
@@ -56,6 +85,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True, help="new directory for the trace")
     parser.add_argument("--budget", type=int, choices=range(1, len(RECIPES) + 1), default=3)
     parser.add_argument("--planner", choices=("local", "breadth-first"), default="local")
+    parser.add_argument("--require-parent-evidence", action="store_true")
     args = parser.parse_args()
     summary = search(
         args.out,
@@ -64,11 +94,13 @@ def main() -> None:
         budget=args.budget,
         planner=from_env() if args.planner == "local" else breadth_first,
         evaluate=make_evaluator(),
+        admit=admit_measured_parent if args.require_parent_evidence else None,
         metadata={
             "code": code_version(),
             "seeds": SEEDS,
             "track": "generated development only",
             "planner": args.planner,
+            "require_parent_evidence": args.require_parent_evidence,
         },
     )
     print(json.dumps(summary, indent=2, allow_nan=False))

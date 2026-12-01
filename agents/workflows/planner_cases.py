@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from agents.workflows.book_search import RECIPES
+from agents.workflows.book_search import RECIPES, hurdle_checks
 
 RULE = (
     "Follow this decision policy for the one remaining trial. "
@@ -49,13 +49,13 @@ SCENARIOS = (
 )
 
 
-def hurdle_checks(evidence: Evidence) -> dict[str, bool]:
+def evidence_checks(evidence: Evidence) -> dict[str, bool]:
     card = evidence.card(BASE)
-    return {
-        "plant_ic_gain_passed": card["plant_ic_delta_vs_touch"] >= 0.020,
-        "plant_net_gain_passed": card["plant_net_bp_delta_vs_touch"] >= 0.25,
-        "null_ic_limit_passed": card["mean_absolute_null_ic"] < 0.05,
-    }
+    return hurdle_checks(
+        card["plant_ic_delta_vs_touch"],
+        card["plant_net_bp_delta_vs_touch"],
+        card["mean_absolute_null_ic"],
+    )
 
 
 CHECKS_RULE = (
@@ -86,7 +86,7 @@ def cases() -> list[Case]:
             passing = [
                 item["name"]
                 for item in frontier
-                if all(hurdle_checks(parents[item["parent"]]).values())
+                if all(evidence_checks(parents[item["parent"]]).values())
             ]
             if len(passing) > 1:
                 raise ValueError(f"{family}: the case must have at most one correct recipe")
@@ -116,7 +116,7 @@ def cases() -> list[Case]:
                             **shared,
                             "decision_policy": CHECKS_RULE,
                             "history": [
-                                {"recipe": name, "evidence": hurdle_checks(evidence)}
+                                {"recipe": name, "evidence": evidence_checks(evidence)}
                                 for name, evidence in parents.items()
                             ],
                         },

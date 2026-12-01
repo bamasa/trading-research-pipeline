@@ -60,3 +60,29 @@ def test_remote_planner_endpoint_is_rejected(monkeypatch) -> None:
     monkeypatch.setenv("TRP_RESEARCH_MODEL", "unit-test")
     with pytest.raises(ValueError, match="loopback"):
         from_env()
+
+
+def test_admission_blocks_a_descendant_before_the_planner_sees_it(tmp_path) -> None:
+    seen = []
+
+    def choose(context):
+        (available,) = context["available"]
+        seen.append(available["name"])
+        return {"next": available["name"], "reason": "Run its comparison."}
+
+    root = tmp_path / "admission"
+    result = search(
+        root,
+        baseline="touch",
+        recipes=RECIPES,
+        budget=2,
+        planner=choose,
+        evaluate=lambda name: {"passed": name == "touch"},
+        admit=lambda recipe, evidence: evidence[recipe.parent]["passed"],
+        metadata={},
+    )
+    assert seen == ["history"]
+    assert result["trials"] == 1
+    assert result["stop"] == "admission_empty"
+    trace = [json.loads(line) for line in (root / "trace.jsonl").read_text().splitlines()]
+    assert trace[-2] == {"event": "admission", "withheld": ["prints"], "permitted": []}

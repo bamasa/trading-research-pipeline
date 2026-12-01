@@ -68,3 +68,23 @@ in this trial.
 |---|---|---|
 | Local model | `artifacts/book_search_live_matched/trace.jsonl` | `49473a6c021e99d8cbfb70c2db4becfdf6b749df9d51c8b11d8763b6e162c39c` |
 | Breadth-first | `artifacts/book_search_ordered/trace.jsonl` | `3e435622988b43fb64db246434f8a591d0e693de87798ce2a2635b8b02aa6cc0` |
+
+## Optional enforcement of evidence before expansion
+
+The [planner evidence audit](planner_evidence_audit.md) checks model
+choices under reordered options and swapped measurements. For the book
+search, `--require-parent-evidence` uses code to admit descendants of
+measured candidates. It allows each direct comparison against touch.
+A descendant needs its parent's plant IC to improve by at least 0.020
+and its net by at least 0.25 bp per fill versus touch, with mean absolute
+null IC below 0.050. Missing metrics withhold the branch. This mode
+records exclusions before the planner sees the available recipes. It
+ends with `admission_empty` when the remaining candidates are withheld.
+
+```bash
+PYTHONPATH=src python -m agents.workflows.book_search --require-parent-evidence --budget 3 --out artifacts/book_search_guarded
+```
+
+The default keeps all descendants of measured parents eligible for
+exploratory falsification. These thresholds apply only to this generated
+book search and do not release any historical block.
