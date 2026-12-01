@@ -50,3 +50,12 @@ def test_rule_using_cards_gets_every_pair_and_stop_right() -> None:
         "correct_stops": 4,
         "passed": True,
     }
+
+
+def test_computed_flags_preserve_the_expected_action() -> None:
+    def choose(context):
+        passed = {row["recipe"] for row in context["history"] if all(row["evidence"].values())}
+        option = next((r["name"] for r in context["available"] if r["parent"] in passed), "stop")
+        return {"next": option, "reason": "Apply the calculated checks."}
+
+    assert audit(choose, "checks", StringIO())["passed"] is True

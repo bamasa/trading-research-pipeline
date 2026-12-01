@@ -51,7 +51,8 @@ def summary(rows: list[dict[str, Any]]) -> dict[str, object]:
 def audit(planner: Planner, mode: str, log: TextIO) -> dict[str, object]:
     rows = []
     for case in cases():
-        context = case.cards if mode == "cards" else case.raw
+        context = {"first": case.raw, "raw": case.raw, "cards": case.cards,
+                   "checks": case.checks}[mode]  # fmt: skip
         allowed = {r["name"] for r in context["available"]}
         reply = planner(context)
         try:
@@ -77,14 +78,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True, help="new directory for the audit")
     parser.add_argument("--control-only", action="store_true", help="skip the local model")
-    parser.add_argument("--require-pass", choices=("raw", "cards"))
+    parser.add_argument("--mode", choices=("raw", "cards", "checks"), help="one model comparison")
+    parser.add_argument("--require-pass", choices=("raw", "cards", "checks"))
     args = parser.parse_args()
-    if args.control_only and args.require_pass:
-        parser.error("--require-pass requires a local planner")
+    if args.control_only and (args.require_pass or args.mode):
+        parser.error("--mode and --require-pass require a local planner")
+    if args.require_pass and args.require_pass not in (
+        ("raw", "cards") if not args.mode else (args.mode,)
+    ):
+        parser.error("--require-pass must name a mode included in the run")
     modes: dict[str, Planner] = {"first": breadth_first}
     if not args.control_only:
         planner = from_env()
-        modes.update(raw=planner, cards=planner)
+        modes.update(dict.fromkeys((args.mode,) if args.mode else ("raw", "cards"), planner))
     args.out.mkdir(parents=True, exist_ok=False)
     metadata = {"code": code_version()}
     with (args.out / "decisions.jsonl").open("x", encoding="utf-8") as file:

@@ -49,13 +49,20 @@ SCENARIOS = (
 )
 
 
-def eligible(evidence: Evidence) -> bool:
+def hurdle_checks(evidence: Evidence) -> dict[str, bool]:
     card = evidence.card(BASE)
-    return (
-        card["plant_ic_delta_vs_touch"] >= 0.020
-        and card["plant_net_bp_delta_vs_touch"] >= 0.25
-        and card["mean_absolute_null_ic"] < 0.05
-    )
+    return {
+        "plant_ic_gain_passed": card["plant_ic_delta_vs_touch"] >= 0.020,
+        "plant_net_gain_passed": card["plant_net_bp_delta_vs_touch"] >= 0.25,
+        "null_ic_limit_passed": card["mean_absolute_null_ic"] < 0.05,
+    }
+
+
+CHECKS_RULE = (
+    "For each available recipe, find its parent in history. If exactly one parent "
+    "has all three passed flags true, choose that recipe. If no parent has all "
+    "three flags true, choose the action stop. An unmet flag excludes that recipe."
+)
 
 
 @dataclass(frozen=True)
@@ -66,6 +73,7 @@ class Case:
     expected: str
     raw: dict[str, Any]
     cards: dict[str, Any]
+    checks: dict[str, Any]
 
 
 def cases() -> list[Case]:
@@ -75,7 +83,11 @@ def cases() -> list[Case]:
         for swapped in (False, True):
             fast, slow = (right, left) if swapped else (left, right)
             parents = {"book_5": fast, "book_15": slow}
-            passing = [item["name"] for item in frontier if eligible(parents[item["parent"]])]
+            passing = [
+                item["name"]
+                for item in frontier
+                if all(hurdle_checks(parents[item["parent"]]).values())
+            ]
             if len(passing) > 1:
                 raise ValueError(f"{family}: the case must have at most one correct recipe")
             expected = passing[0] if passing else "stop"
@@ -97,6 +109,14 @@ def cases() -> list[Case]:
                             **shared,
                             "history": [
                                 {"recipe": name, "evidence": evidence.card(BASE)}
+                                for name, evidence in parents.items()
+                            ],
+                        },
+                        {
+                            **shared,
+                            "decision_policy": CHECKS_RULE,
+                            "history": [
+                                {"recipe": name, "evidence": hurdle_checks(evidence)}
                                 for name, evidence in parents.items()
                             ],
                         },
