@@ -119,6 +119,7 @@ Add one: `trp strategies new NAME`, then `trp strategies check NAME`.
 | `tcn` | neural network | Causal dilated convolutional classifier over a window of past rows. |
 | `tcn_gaussian` | neural network | Causal dilated network predicting a move in bp and the log of its variance. |
 | `transformer` | neural network | Causal self-attention encoder over a window of past rows. |
+| `tlob` | plugin (contrib) | Attend over time steps and feature histories, then fuse both summaries. |
 | `ridge` | regression | Linear, regularised. The regression counterpart of the logistic baseline. |
 | `xgboost_regressor` | regression | Gradient boosting on the basis-point target. |
 | `breakout` | rule (fitted to nothing) | Trade a move that clears the recent range. |
@@ -332,7 +333,7 @@ Deploy: `deploy/` holds the image's compose file, Prometheus and its alerts; [do
 
 ## Test cases
 
-2591 test functions in 283 files, by area (the first word of the file name):
+2625 test functions in 291 files, by area (the first word of the file name):
 
 | area | files | tests |
 |---|---|---|
@@ -345,7 +346,7 @@ Deploy: `deploy/` holds the image's compose file, Prometheus and its alerts; [do
 | binance | 2 | 40 |
 | book | 1 | 6 |
 | bybit | 3 | 37 |
-| carry | 3 | 12 |
+| carry | 5 | 21 |
 | catalog | 1 | 6 |
 | changepoint | 1 | 11 |
 | choice | 1 | 23 |
@@ -368,6 +369,7 @@ Deploy: `deploy/` holds the image's compose file, Prometheus and its alerts; [do
 | fees | 1 | 5 |
 | fetch | 3 | 27 |
 | fold | 1 | 6 |
+| forward | 1 | 1 |
 | gating | 1 | 21 |
 | generated | 1 | 21 |
 | grand | 1 | 17 |
@@ -416,7 +418,10 @@ Deploy: `deploy/` holds the image's compose file, Prometheus and its alerts; [do
 | taker | 1 | 9 |
 | targets | 1 | 24 |
 | tcn | 2 | 29 |
+| tlob | 1 | 2 |
 | uncertainty | 1 | 15 |
 | validate | 1 | 23 |
 | walkthrough | 1 | 10 |
 | windows | 1 | 10 |
+| xs | 2 | 12 |
+| xvenue | 2 | 10 |

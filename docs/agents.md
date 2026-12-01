@@ -24,6 +24,9 @@ Its parts:
 | [`agents/demo/`](../agents/demo/) | the synthetic study the demonstration registers and runs |
 | [`docs/agents_demo_funding_carry.md`](agents_demo_funding_carry.md) | how the loop would run the roadmap's funding-rate carry study; nothing of it has been run |
 
+The [model-guided synthetic search](book_search_agent.md) runs registered
+recipe comparisons with an evidence trace and a configurable trial budget.
+
 ## The loop
 
 | Step | By | Produces | Checked by the orchestrator | Held by the owner |
