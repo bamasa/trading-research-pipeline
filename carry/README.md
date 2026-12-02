@@ -9,4 +9,5 @@ average of all seventeen coins over the same hours. Registered in
 
 | month | coin | chosen at (UTC) | return | account | coin's carry, bp | all coins, bp | rank |
 |---|---|---|--:|--:|--:|--:|--:|
-| 2026-11 | DOGEUSDT | 2026-11-15T15:44:25Z | not over | | | | |
+| 2026-11 | DOGEUSDT | 2026-11-15T15:44:25Z | -0.072% | -0.07% | +4.6 | -11.7 | 4 of 17 |
+| 2026-12 | BTCUSDT | 2026-12-02T07:59:18Z | not over | | | | |

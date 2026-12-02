@@ -1,0 +1,51 @@
+{
+  "month": "2026-12",
+  "rule": "top1-lb3-floor_none",
+  "coin": "BTCUSDT",
+  "made_at": "2026-12-02T07:59:18Z",
+  "enters_at": "2026-12-02T08:00:00Z",
+  "funding_months": [
+    "2026-09",
+    "2026-10",
+    "2026-11"
+  ],
+  "funding_bp_a_day": {
+    "BTCUSDT": 1.4896,
+    "LINKUSDT": 1.4496,
+    "DOGEUSDT": 1.4152,
+    "ETCUSDT": 1.4097,
+    "LTCUSDT": 1.2886,
+    "XRPUSDT": 1.2256,
+    "ETHUSDT": 1.0528,
+    "FILUSDT": 0.9453,
+    "SOLUSDT": 0.9121,
+    "BNBUSDT": 0.8212,
+    "ADAUSDT": 0.7837,
+    "AVAXUSDT": 0.7211,
+    "XLMUSDT": 0.622,
+    "DOTUSDT": 0.5325,
+    "BCHUSDT": 0.3206,
+    "ATOMUSDT": -0.6488,
+    "TRXUSDT": -4.5284
+  },
+  "coins_read": [
+    "ADAUSDT",
+    "ATOMUSDT",
+    "AVAXUSDT",
+    "BCHUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "ETCUSDT",
+    "ETHUSDT",
+    "FILUSDT",
+    "LINKUSDT",
+    "LTCUSDT",
+    "SOLUSDT",
+    "TRXUSDT",
+    "XLMUSDT",
+    "XRPUSDT"
+  ],
+  "source_sha256": "0a873ed285b319f8ce5758c55ad8e440797a72721c2aa958e02018c59027bd2f"
+}
